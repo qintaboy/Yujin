@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Yujin")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4468da85a535b3455fba2d55003207ad475d4073")]
 [assembly: System.Reflection.AssemblyProductAttribute("Yujin")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Yujin")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

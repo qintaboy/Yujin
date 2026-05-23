@@ -3,7 +3,7 @@ using System.Drawing;
 using Robocode.TankRoyale.BotApi;
 using Robocode.TankRoyale.BotApi.Events;
 
-public class Yujin : Bot
+public class TemplateBot : Bot
 {
     bool hasTarget = false;
 
@@ -13,17 +13,20 @@ public class Yujin : Bot
     bool dodgeDirection = true;
     int dodgeTicks = 0;
 
+    // jarak aman dari wall
+    const double WALL_MARGIN = 120;
+
     // =========================
     // MAIN
     // =========================
 
     static void Main(string[] args)
     {
-        new Yujin().Start();
+        new TemplateBot().Start();
     }
 
-    Yujin() : base(
-        BotInfo.FromFile("Yujin.json"))
+    TemplateBot() : base(
+        BotInfo.FromFile("TemplateBot.json"))
     { }
 
     // =========================
@@ -48,7 +51,7 @@ public class Yujin : Bot
 
         while (IsRunning)
         {
-            // cooldown tembak
+            // cooldown fire
             if (fireCooldown > 0)
                 fireCooldown--;
 
@@ -76,9 +79,9 @@ public class Yujin : Bot
                 // radar muter terus
                 SetTurnRadarRight(360);
 
-                // jalan random dikit
+                // jalan santai
                 SetForward(80);
-                SetTurnRight(25);
+                SetTurnRight(20);
             }
 
             Go();
@@ -86,7 +89,7 @@ public class Yujin : Bot
     }
 
     // =========================
-    // LOCK TARGET
+    // TARGET FOUND
     // =========================
 
     public override void OnScannedBot(
@@ -107,41 +110,73 @@ public class Yujin : Bot
 
         SetTurnGunLeft(gunBearing);
 
-        // radar stay lock
+        // radar lock
         double radarBearing =
             RadarBearingTo(e.X, e.Y);
 
         SetTurnRadarLeft(radarBearing);
 
         // =========================
-        // BODY STRAFE / JIGGLE
+        // BODY MOVEMENT
         // =========================
 
         double bearing =
             BearingTo(e.X, e.Y);
 
-        // body nyamping
-        SetTurnLeft(
-            (bearing - 90) * 0.5
-        );
+        // =========================
+        // WALL AVOIDANCE
+        // =========================
 
-        // ganti arah tiap beberapa tick
-        if (dodgeTicks == 0)
+        bool nearWall =
+            X < WALL_MARGIN ||
+            X > ArenaWidth - WALL_MARGIN ||
+            Y < WALL_MARGIN ||
+            Y > ArenaHeight - WALL_MARGIN;
+
+        // kalau dekat tembok
+        if (nearWall)
         {
-            dodgeDirection =
-                !dodgeDirection;
+            // kabur dari wall
+            SetTurnRight(60);
 
-            dodgeTicks = 18;
-        }
-
-        // STRAFE BESAR
-        if (dodgeDirection)
-        {
-            SetForward(220);
+            if (dodgeDirection)
+            {
+                SetForward(250);
+            }
+            else
+            {
+                SetBack(250);
+            }
         }
         else
         {
-            SetBack(220);
+            // =========================
+            // NORMAL STRAFE
+            // =========================
+
+            // body nyamping dari musuh
+            SetTurnLeft(
+                (bearing - 90) * 0.5
+            );
+
+            // ganti arah dodge
+            if (dodgeTicks == 0)
+            {
+                dodgeDirection =
+                    !dodgeDirection;
+
+                dodgeTicks = 18;
+            }
+
+            // gerakan besar
+            if (dodgeDirection)
+            {
+                SetForward(220);
+            }
+            else
+            {
+                SetBack(220);
+            }
         }
 
         // =========================
@@ -180,12 +215,13 @@ public class Yujin : Bot
     public override void OnHitWall(
         HitWallEvent e)
     {
-        // balik arah
+        // ganti arah dodge
         dodgeDirection =
             !dodgeDirection;
 
-        SetBack(150);
-        SetTurnRight(120);
+        // keluar dari corner
+        SetBack(250);
+        SetTurnRight(140);
 
         Go();
     }
